@@ -1,0 +1,6 @@
+.env
+*service-account*.json
+node_modules
+data
+backups
+secrets

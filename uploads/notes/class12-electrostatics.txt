@@ -1,0 +1,3 @@
+PARAS COACHING — CLASS 12 PHYSICS
+Coulomb Law: F = k q1 q2 / r²
+Gauss Law: ∮ E·dA = q_enclosed / ε0

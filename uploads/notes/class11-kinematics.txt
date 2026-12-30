@@ -1,0 +1,5 @@
+PARAS COACHING — CLASS 11 PHYSICS
+Projectile Motion:
+T = 2u sinθ / g
+H_max = u² sin²θ / (2g)
+R = u² sin2θ / g

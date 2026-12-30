@@ -1,0 +1,84 @@
+# Nginx load balancer + 3 app replicas + 1 queue worker + Redis
+# Usage: .env mein SESSION_SECRET daalkar: docker compose up --build -d
+
+x-app: &app
+  build: .
+  restart: unless-stopped
+  depends_on:
+    redis:
+      condition: service_healthy
+  volumes:
+    - app_data:/app/data
+    - uploads_data:/app/uploads/notes
+    - ./backups:/app/backups
+    - ./secrets:/app/secrets:ro
+
+x-env: &env
+  NODE_ENV: production
+  PORT: 3000
+  TRUST_PROXY: 1
+  RUN_WORKER: "false"
+  REDIS_URL: redis://redis:6379
+  SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET .env mein set karein}
+  RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+  RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+  RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+  FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+  FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:-}
+  NOTIFIER_WEBHOOK_URL: ${NOTIFIER_WEBHOOK_URL:-}
+  TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  app-1:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: paras-replica-1
+
+  app-2:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: paras-replica-2
+
+  app-3:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: paras-replica-3
+
+  worker:
+    <<: *app
+    environment:
+      <<: *env
+      INSTANCE_ID: paras-worker
+      RUN_WORKER: "true"
+
+  load-balancer:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app-1
+      - app-2
+      - app-3
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  app_data:
+  uploads_data:

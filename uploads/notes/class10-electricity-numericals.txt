@@ -1,0 +1,5 @@
+PARAS COACHING — CLASS 10 SCIENCE (PHYSICS)
+V = I * R
+P = V * I = I²R = V²/R
+Series: R_eq = R1 + R2 + R3
+Parallel: 1/R_eq = 1/R1 + 1/R2 + 1/R3

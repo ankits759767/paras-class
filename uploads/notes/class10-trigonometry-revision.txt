@@ -1,0 +1,7 @@
+PARAS COACHING — CLASS 10 MATHEMATICS
+Trigonometric Identities:
+1. sin²θ + cos²θ = 1
+2. 1 + tan²θ = sec²θ
+3. 1 + cot²θ = cosec²θ
+
+Board Exam Tip: Always convert tan/cot/sec/cosec to sin & cos first!
